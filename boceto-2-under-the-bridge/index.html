@@ -1,0 +1,782 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>The Iron Arch — Beneath the Manayunk Bridge</title>
+  <link rel="stylesheet" href="./fonts/b2-fonts.css" />
+  <style>
+    /* ── VARIABLES ─────────────────────────────────────── */
+    :root {
+      --bg-deep:    #0e0a07;
+      --bg-dark:    #151009;
+      --bg-mid:     #1e1710;
+      --bg-stone:   #261e16;
+      --copper:     #b5672e;
+      --rust:       #c85a20;
+      --gold-warm:  #d4a044;
+      --cream:      #f0ebe0;
+      --text:       #c8bfb0;
+      --dim:        #a09080;
+      --border:     rgba(181,103,46,0.24);
+      --arch-line:  rgba(181,103,46,0.35);
+    }
+
+    /* ── RESET ─────────────────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      background: var(--bg-deep);
+      color: var(--text);
+      font-family: 'Inter', sans-serif;
+      font-weight: 300;
+      overflow-x: hidden;
+    }
+    a { color: inherit; text-decoration: none; }
+    img { display: block; max-width: 100%; }
+
+    /* ── TYPOGRAPHY ────────────────────────────────────── */
+    h1, h2, h3 {
+      font-family: 'Playfair Display', Georgia, serif;
+      line-height: 1.1;
+    }
+    h1 {
+      font-size: clamp(3.5rem, 9vw, 9.5rem);
+      font-style: italic;
+      font-weight: 700;
+    }
+    h2 { font-size: clamp(2.2rem, 5vw, 5rem); font-weight: 600; }
+    h3 { font-size: clamp(1.3rem, 2.5vw, 2rem); font-weight: 400; font-style: italic; }
+    p  { font-size: clamp(0.88rem, 1.3vw, 1rem); line-height: 1.9; color: var(--dim); }
+    .eyebrow {
+      font-family: 'Inter', sans-serif;
+      font-size: 0.66rem; font-weight: 500;
+      letter-spacing: 0.3em; text-transform: uppercase;
+      color: var(--copper);
+    }
+
+    /* ── SVG ARCH DECORATION ───────────────────────────── */
+    .arch-svg {
+      display: block;
+      width: 100%; max-width: 700px;
+      margin: 0 auto;
+      opacity: 0.18;
+      pointer-events: none;
+    }
+
+    /* ── NAV ───────────────────────────────────────────── */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 1.8rem 3.5rem;
+      transition: background 0.4s, padding 0.4s;
+    }
+    nav.scrolled {
+      background: rgba(14,10,7,0.93);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      padding: 1rem 3.5rem;
+    }
+    .nav-logo {
+      font-family: 'Playfair Display', serif;
+      font-style: italic;
+      font-size: 1.3rem;
+      color: var(--cream);
+    }
+    .nav-links { display: flex; gap: 2.5rem; list-style: none; }
+    .nav-links a {
+      font-family: 'Inter', sans-serif;
+      font-size: 0.66rem; font-weight: 500;
+      letter-spacing: 0.2em; text-transform: uppercase;
+      color: var(--dim); transition: color 0.3s;
+    }
+    .nav-links a:hover { color: var(--copper); }
+
+    /* ── HERO ──────────────────────────────────────────── */
+    .hero {
+      position: relative;
+      height: 100vh; min-height: 620px;
+      display: flex; align-items: flex-end;
+      overflow: hidden;
+      padding-bottom: 8vw;
+    }
+    .hero-bg {
+      position: absolute; inset: -15% -5%;
+      width: 110%; height: 130%;
+      background:
+        linear-gradient(to bottom,
+          rgba(14,10,7,0.3) 0%,
+          rgba(14,10,7,0.15) 30%,
+          rgba(14,10,7,0.85) 100%
+        ),
+        url('./imgs/1477959858617-67f85cf4f1df.jpg')
+        center 40%/cover no-repeat;
+      will-change: transform;
+    }
+    /* Copper tint overlay */
+    .hero-tint {
+      position: absolute; inset: 0;
+      background: radial-gradient(ellipse at 30% 80%, rgba(181,103,46,0.12), transparent 60%);
+    }
+    .hero-content {
+      position: relative; z-index: 2;
+      padding: 3rem 3.5rem;
+      max-width: 900px;
+    }
+    .hero h1 { color: var(--cream); opacity: 0; transform: translateY(30px); }
+    .hero-sub {
+      font-family: 'Playfair Display', serif;
+      font-style: italic;
+      font-size: clamp(1rem, 2vw, 1.35rem);
+      color: var(--text); margin-top: 1.5rem;
+      opacity: 0;
+    }
+    .hero-eyebrow { margin-bottom: 1.4rem; opacity: 0; }
+    .hero-scroll {
+      position: absolute; right: 3.5rem; bottom: 3rem;
+      display: flex; flex-direction: column; align-items: center; gap: 0.6rem;
+      opacity: 0;
+    }
+    .hero-scroll span {
+      font-size: 0.6rem; letter-spacing: 0.28em;
+      text-transform: uppercase; color: var(--dim);
+      writing-mode: vertical-rl;
+    }
+    .hero-scroll-line {
+      width: 1px; height: 48px;
+      background: linear-gradient(to bottom, var(--copper), transparent);
+      animation: vpulse 2.2s ease-in-out infinite;
+    }
+    @keyframes vpulse { 0%,100%{opacity:1;transform:scaleY(1)} 50%{opacity:0.3;transform:scaleY(0.5)} }
+
+    /* ── SECTION SHELL ─────────────────────────────────── */
+    section { padding: clamp(5rem, 9vw, 9rem) clamp(1.5rem, 5vw, 5.5rem); }
+    .inner { max-width: 1360px; margin: 0 auto; }
+
+    /* ── ARCH DIVIDER ──────────────────────────────────── */
+    .arch-divider {
+      width: 100%; height: 60px;
+      display: flex; align-items: center; justify-content: center;
+      margin-bottom: 4rem;
+    }
+    .arch-divider-line {
+      flex: 1; height: 1px;
+      background: linear-gradient(to right, transparent, var(--arch-line));
+    }
+    .arch-divider-line.r { background: linear-gradient(to left, transparent, var(--arch-line)); }
+    .arch-icon {
+      width: 36px; height: 20px;
+      border: 1px solid var(--copper);
+      border-bottom: none;
+      border-radius: 36px 36px 0 0;
+      margin: 0 1.5rem;
+      flex-shrink: 0;
+    }
+
+    /* ── HISTORY / HERITAGE ────────────────────────────── */
+    .heritage { background: var(--bg-dark); }
+    .heritage-intro {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6rem;
+      align-items: center;
+      margin-bottom: 6rem;
+    }
+    .heritage-intro-text h2 { color: var(--cream); margin: 1.2rem 0 2rem; }
+    .heritage-intro-text p { margin-bottom: 1.5rem; max-width: 52ch; }
+    .heritage-intro-img {
+      position: relative;
+      height: 55vh; min-height: 300px;
+      overflow: hidden;
+    }
+    .h-img {
+      width: 100%; height: 100%;
+      background:
+        url('./imgs/1558618666-fcd25c85cd64.jpg')
+        center/cover no-repeat;
+      filter: saturate(0.7) contrast(1.15) brightness(0.8);
+      transition: transform 0.8s ease;
+    }
+    .heritage-intro-img:hover .h-img { transform: scale(1.05); }
+    /* copper frame accent */
+    .h-frame {
+      position: absolute; bottom: -1.5rem; right: -1.5rem;
+      width: calc(100% - 2.5rem); height: calc(100% - 2.5rem);
+      border: 1px solid var(--border);
+      pointer-events: none;
+    }
+
+    /* Stats strip */
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 2px;
+      background: var(--border);
+      border: 1px solid var(--border);
+    }
+    .stat-item {
+      background: var(--bg-dark);
+      padding: 2.5rem 2rem;
+      text-align: center;
+    }
+    .stat-number {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(2.5rem, 5vw, 4.5rem);
+      font-style: italic;
+      color: var(--copper);
+      line-height: 1;
+      display: block;
+    }
+    .stat-label {
+      font-size: 0.66rem; letter-spacing: 0.24em;
+      text-transform: uppercase; color: var(--dim);
+      margin-top: 0.6rem; display: block;
+    }
+
+    /* ── SPACE / INTERIOR ──────────────────────────────── */
+    .space-sec { background: var(--bg-mid); }
+    .space-mosaic {
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr;
+      grid-template-rows: 250px 250px;
+      gap: 8px;
+      margin-top: 4rem;
+    }
+    .mosaic-cell {
+      overflow: hidden;
+      position: relative;
+    }
+    .mosaic-cell.tall { grid-row: 1 / 3; }
+    .mosaic-bg {
+      width: 100%; height: 100%;
+      background-size: cover;
+      background-position: center;
+      filter: saturate(0.8) contrast(1.1) brightness(0.75);
+      transition: transform 0.7s ease, filter 0.5s ease;
+    }
+    .mosaic-cell:hover .mosaic-bg {
+      transform: scale(1.06);
+      filter: saturate(1) contrast(1.05) brightness(0.85);
+    }
+    .m1 .mosaic-bg { background-image: url('./imgs/1574096079513-d8259312b785.jpg'); }
+    .m2 .mosaic-bg { background-image: url('./imgs/1510812431401-41d2bd2722f3.jpg'); }
+    .m3 .mosaic-bg { background-image: url('./imgs/1517770413964-df8ca61194a6.jpg'); }
+    .m4 .mosaic-bg { background-image: url('./imgs/1514533212735-5df27d970db4.jpg'); }
+    .m5 .mosaic-bg { background-image: url('./imgs/1551024709-8f23befc6f87.jpg'); }
+    .mosaic-cell::after {
+      content: '';
+      position: absolute; inset: 0;
+      background: linear-gradient(to top, rgba(14,10,7,0.5) 0%, transparent 60%);
+    }
+
+    /* ── MENU ──────────────────────────────────────────── */
+    .menu-sec { background: var(--bg-dark); }
+    .menu-intro {
+      display: grid;
+      grid-template-columns: 1fr 2fr;
+      gap: 5rem;
+      align-items: start;
+      margin-bottom: 5rem;
+    }
+    .menu-intro-title { position: sticky; top: 6rem; }
+    .menu-intro-title h2 { color: var(--cream); margin: 1rem 0 2rem; }
+    .menu-intro-title p { max-width: 40ch; margin-bottom: 2rem; }
+    .menu-cols {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      column-gap: 4rem;
+    }
+    .menu-cat { margin-bottom: 3.5rem; }
+    .menu-cat-title {
+      font-size: 0.63rem; letter-spacing: 0.28em;
+      text-transform: uppercase; color: var(--copper);
+      padding-bottom: 0.9rem;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 1.6rem;
+    }
+    .menu-item {
+      display: flex; justify-content: space-between;
+      align-items: baseline; gap: 1rem;
+      padding: 0.8rem 0;
+      border-bottom: 1px solid rgba(255,255,255,0.04);
+    }
+    .menu-item:last-child { border-bottom: none; }
+    .item-info { flex: 1; }
+    .item-name {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.05rem; color: var(--cream); margin-bottom: 0.2rem;
+    }
+    .item-desc { font-size: 0.76rem; color: var(--dim); line-height: 1.5; max-width: 36ch; }
+    .item-price { font-family: 'Playfair Display', serif; font-size: 1rem; color: var(--copper); white-space: nowrap; }
+
+    /* ── DIRECTIONS / FIND US ──────────────────────────── */
+    .find-us {
+      background: var(--bg-stone);
+      padding: clamp(4rem, 7vw, 7rem) clamp(1.5rem, 5vw, 5.5rem);
+    }
+    .find-grid {
+      max-width: 1360px; margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6rem;
+      align-items: center;
+    }
+    .find-text h2 { color: var(--cream); margin: 1rem 0 2rem; }
+    .find-text p { margin-bottom: 1.2rem; max-width: 48ch; }
+    .find-steps { margin-top: 2.5rem; }
+    .find-step {
+      display: flex; gap: 1.5rem; align-items: flex-start;
+      padding: 1.2rem 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .find-step:last-child { border-bottom: none; }
+    .step-num {
+      font-family: 'Playfair Display', serif;
+      font-style: italic;
+      font-size: 1.8rem; color: var(--copper);
+      line-height: 1; flex-shrink: 0; width: 2.5rem;
+    }
+    .step-desc { padding-top: 0.2rem; }
+    .step-title { font-size: 0.82rem; color: var(--cream); margin-bottom: 0.3rem; letter-spacing: 0.04em; }
+    .step-text  { font-size: 0.8rem; color: var(--dim); line-height: 1.6; }
+    .find-map {
+      height: 420px;
+      background:
+        linear-gradient(rgba(14,10,7,0.4), rgba(14,10,7,0.4)),
+        url('./imgs/1516997121675-4c2d1684aa3e.jpg')
+        center/cover no-repeat;
+      position: relative;
+      border: 1px solid var(--border);
+    }
+    .map-pin {
+      position: absolute; top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+      display: flex; flex-direction: column; align-items: center;
+    }
+    .pin-dot {
+      width: 14px; height: 14px;
+      background: var(--copper);
+      border-radius: 50%;
+      box-shadow: 0 0 0 6px rgba(181,103,46,0.25), 0 0 0 14px rgba(181,103,46,0.1);
+      animation: ping 2s ease-out infinite;
+    }
+    @keyframes ping { 0%{box-shadow:0 0 0 6px rgba(181,103,46,0.25),0 0 0 14px rgba(181,103,46,0.1)} 100%{box-shadow:0 0 0 20px rgba(181,103,46,0),0 0 0 40px rgba(181,103,46,0)} }
+    .pin-label {
+      margin-top: 1rem;
+      background: rgba(14,10,7,0.9);
+      border: 1px solid var(--border);
+      padding: 0.5rem 1rem;
+      font-family: 'Playfair Display', serif;
+      font-style: italic;
+      font-size: 0.9rem;
+      color: var(--cream);
+      white-space: nowrap;
+    }
+
+    /* ── RESERVE CTA ───────────────────────────────────── */
+    .reserve-cta {
+      background: var(--bg-deep);
+      padding: clamp(5rem, 9vw, 9rem) clamp(1.5rem, 5vw, 5.5rem);
+      text-align: center;
+    }
+    .reserve-cta h2 { color: var(--cream); margin: 1rem 0 1.5rem; }
+    .reserve-cta p { margin: 0 auto 3rem; max-width: 50ch; text-align: center; }
+    .btn-copper {
+      display: inline-block;
+      padding: 1.1rem 3.5rem;
+      background: var(--copper);
+      color: var(--cream);
+      font-family: 'Inter', sans-serif;
+      font-size: 0.68rem; font-weight: 500;
+      letter-spacing: 0.24em; text-transform: uppercase;
+      transition: background 0.3s, transform 0.2s;
+      cursor: pointer; border: none;
+    }
+    .btn-copper:hover { background: var(--rust); transform: translateY(-1px); }
+    .btn-outline {
+      display: inline-block;
+      padding: 1.1rem 3.5rem;
+      border: 1px solid var(--copper);
+      color: var(--copper);
+      font-family: 'Inter', sans-serif;
+      font-size: 0.68rem; font-weight: 500;
+      letter-spacing: 0.24em; text-transform: uppercase;
+      background: transparent;
+      transition: all 0.3s;
+      cursor: pointer; margin-left: 1rem;
+    }
+    .btn-outline:hover { background: var(--copper); color: var(--cream); }
+
+    /* ── FOOTER ────────────────────────────────────────── */
+    footer {
+      background: var(--bg-dark);
+      padding: 3rem clamp(1.5rem, 5vw, 5.5rem);
+      border-top: 1px solid var(--border);
+    }
+    .footer-inner {
+      max-width: 1360px; margin: 0 auto;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .footer-brand {
+      font-family: 'Playfair Display', serif;
+      font-style: italic; font-size: 1.2rem; color: var(--cream);
+    }
+    .footer-links { display: flex; gap: 2rem; list-style: none; }
+    .footer-links a {
+      font-size: 0.64rem; letter-spacing: 0.2em;
+      text-transform: uppercase; color: var(--dim); transition: color 0.3s;
+    }
+    .footer-links a:hover { color: var(--copper); }
+    .footer-copy { font-size: 0.68rem; color: var(--dim); }
+
+    /* ── ANIMATION STATES ──────────────────────────────── */
+    .f-up  { opacity: 0; transform: translateY(36px); }
+    .f-in  { opacity: 0; }
+    .f-rt  { opacity: 0; transform: translateX(36px); }
+
+    /* ── RESPONSIVE ────────────────────────────────────── */
+    @media (max-width: 900px) {
+      nav { padding: 1.2rem 1.5rem; }
+      nav.scrolled { padding: 0.8rem 1.5rem; }
+      .nav-links { display: none; }
+      .hero-content { padding: 2rem 1.5rem; }
+      .hero-scroll { display: none; }
+      .heritage-intro { grid-template-columns: 1fr; gap: 3rem; }
+      .heritage-intro-img { height: 50vw; min-height: 220px; }
+      .h-frame { display: none; }
+      .stats { grid-template-columns: 1fr; }
+      .space-mosaic { grid-template-columns: 1fr 1fr; grid-template-rows: auto; }
+      .mosaic-cell.tall { grid-row: auto; }
+      .menu-intro { grid-template-columns: 1fr; gap: 2rem; }
+      .menu-intro-title { position: static; }
+      .menu-cols { grid-template-columns: 1fr; }
+      .find-grid { grid-template-columns: 1fr; gap: 3rem; }
+      .find-map { height: 280px; }
+      .btn-outline { margin-left: 0; margin-top: 1rem; display: block; text-align: center; }
+      .footer-inner { flex-direction: column; gap: 1.5rem; text-align: center; }
+      .footer-links { flex-wrap: wrap; justify-content: center; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- NAV -->
+  <nav id="nav">
+    <span class="nav-logo">The Iron Arch</span>
+    <ul class="nav-links">
+      <li><a href="#heritage">History</a></li>
+      <li><a href="#space">The Space</a></li>
+      <li><a href="#menu">Menu</a></li>
+      <li><a href="#find">Find Us</a></li>
+    </ul>
+  </nav>
+
+  <!-- HERO -->
+  <section class="hero" id="home">
+    <div class="hero-bg" id="hero-bg"></div>
+    <div class="hero-tint"></div>
+    <div class="hero-content">
+      <p class="eyebrow hero-eyebrow">Est. 2026 · Manayunk, Philadelphia</p>
+      <h1>Beneath<br>the Iron.</h1>
+      <p class="hero-sub">A bar born from the shadow of a century-old bridge — where history pours as freely as the drinks.</p>
+    </div>
+    <div class="hero-scroll" id="hero-scroll">
+      <span>Discover</span>
+      <div class="hero-scroll-line"></div>
+    </div>
+  </section>
+
+  <!-- HERITAGE -->
+  <section class="heritage" id="heritage">
+    <div class="inner">
+      <div class="arch-divider">
+        <div class="arch-divider-line"></div>
+        <div class="arch-icon"></div>
+        <div class="arch-divider-line r"></div>
+      </div>
+
+      <div class="heritage-intro">
+        <div class="heritage-intro-text">
+          <p class="eyebrow f-up">Manayunk Bridge · 1918</p>
+          <h2 class="f-up" style="color:var(--cream)">One hundred<br>years of iron.</h2>
+          <p class="f-up">The Manayunk Bridge was constructed in 1918 — a massive piece of structural iron engineering that has defined this stretch of the Schuylkill River ever since. Freight trains, urban cyclists, and decades of Philadelphia history have all passed through its arches.</p>
+          <p class="f-up">We didn't just open a bar under a bridge. We opened a bar inside a story that was already being written when your grandparents were born.</p>
+          <p class="f-up">The metal art you'll find on our walls? Forged by local artisans who drew directly from the bridge's own structural drawings. Every piece is an homage.</p>
+        </div>
+        <div class="heritage-intro-img f-in">
+          <div class="h-img"></div>
+          <div class="h-frame"></div>
+        </div>
+      </div>
+
+      <div class="stats">
+        <div class="stat-item f-up">
+          <span class="stat-number">1918</span>
+          <span class="stat-label">Year the bridge was built</span>
+        </div>
+        <div class="stat-item f-up">
+          <span class="stat-number">217ft</span>
+          <span class="stat-label">Main arch span length</span>
+        </div>
+        <div class="stat-item f-up">
+          <span class="stat-number">100%</span>
+          <span class="stat-label">Local craft &amp; artisans</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- THE SPACE -->
+  <section class="space-sec" id="space">
+    <div class="inner">
+      <div class="arch-divider">
+        <div class="arch-divider-line"></div>
+        <div class="arch-icon"></div>
+        <div class="arch-divider-line r"></div>
+      </div>
+      <p class="eyebrow f-up" style="text-align:center">The Interior</p>
+      <h2 class="f-up" style="color:var(--cream);text-align:center;margin:1rem 0 1.5rem">Built to match<br>what's above it.</h2>
+      <p class="f-up" style="text-align:center;margin:0 auto;max-width:56ch">Raw materials. Warm light. The sound of the city muffled by stone and steel overhead. This is what it feels like to drink in a landmark.</p>
+      <div class="space-mosaic">
+        <div class="mosaic-cell tall m1"><div class="mosaic-bg"></div></div>
+        <div class="mosaic-cell m2"><div class="mosaic-bg"></div></div>
+        <div class="mosaic-cell m3"><div class="mosaic-bg"></div></div>
+        <div class="mosaic-cell m4"><div class="mosaic-bg"></div></div>
+        <div class="mosaic-cell m5"><div class="mosaic-bg"></div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MENU -->
+  <section class="menu-sec" id="menu">
+    <div class="inner">
+      <div class="arch-divider">
+        <div class="arch-divider-line"></div>
+        <div class="arch-icon"></div>
+        <div class="arch-divider-line r"></div>
+      </div>
+      <div class="menu-intro">
+        <div class="menu-intro-title">
+          <p class="eyebrow f-up">What We Pour</p>
+          <h2 class="f-up" style="color:var(--cream)">The Menu</h2>
+          <p class="f-up">Craft cocktails that honor the history around them. Every name on this list refers to something real — a place, a story, a piece of this bridge.</p>
+          <p class="f-up" style="margin-top:1.5rem;font-size:0.78rem;font-style:italic;color:var(--dim)">"The best bar menu is one you want to read, not just skim."</p>
+        </div>
+        <div class="menu-cols">
+
+          <div>
+            <div class="menu-cat">
+              <p class="menu-cat-title">Signature Cocktails</p>
+              <div class="menu-item f-up">
+                <div class="item-info">
+                  <div class="item-name">The Forgemaster</div>
+                  <div class="item-desc">Aged rum, Fernet-Branca, coffee liqueur, coconut cream, Angostura</div>
+                </div>
+                <span class="item-price">$16</span>
+              </div>
+              <div class="menu-item f-up">
+                <div class="item-info">
+                  <div class="item-name">1918</div>
+                  <div class="item-desc">Rye whiskey, Cynar, Amaro Nonino, orange bitters, smoked salt rim</div>
+                </div>
+                <span class="item-price">$16</span>
+              </div>
+              <div class="menu-item f-up">
+                <div class="item-info">
+                  <div class="item-name">Schuylkill Fog</div>
+                  <div class="item-desc">Blanco tequila, green Chartreuse, lime, activated charcoal syrup, ice sphere</div>
+                </div>
+                <span class="item-price">$17</span>
+              </div>
+              <div class="menu-item f-up">
+                <div class="item-info">
+                  <div class="item-name">The Ironworker</div>
+                  <div class="item-desc">Bourbon, walnut honey, lemon, egg white, Angostura</div>
+                </div>
+                <span class="item-price">$15</span>
+              </div>
+            </div>
+            <div class="menu-cat">
+              <p class="menu-cat-title">Zero-Proof</p>
+              <div class="menu-item f-up">
+                <div class="item-info">
+                  <div class="item-name">The Hollow Bridge</div>
+                  <div class="item-desc">Cold brew shrub, ginger, lime, sparkling water, smoked rosemary</div>
+                </div>
+                <span class="item-price">$9</span>
+              </div>
+              <div class="menu-item f-up">
+                <div class="item-info">
+                  <div class="item-name">Stone Garden</div>
+                  <div class="item-desc">Cucumber water, elderflower, yuzu, tonic, fresh thyme</div>
+                </div>
+                <span class="item-price">$8</span>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <div class="menu-cat">
+              <p class="menu-cat-title">Spirits &amp; Amaro</p>
+              <div class="menu-item f-up">
+                <div class="item-info">
+                  <div class="item-name">Whiskey Selection</div>
+                  <div class="item-desc">American rye, bourbon, single malt — ask your bartender</div>
+                </div>
+                <span class="item-price">$12–24</span>
+              </div>
+              <div class="menu-item f-up">
+                <div class="item-info">
+                  <div class="item-name">Amaro Flight</div>
+                  <div class="item-desc">Three pours from our rotating amaro collection</div>
+                </div>
+                <span class="item-price">$18</span>
+              </div>
+            </div>
+            <div class="menu-cat">
+              <p class="menu-cat-title">Wine &amp; Beer</p>
+              <div class="menu-item f-up">
+                <div class="item-info">
+                  <div class="item-name">Natural Wine</div>
+                  <div class="item-desc">Small-producer, biodynamic, rotating selection</div>
+                </div>
+                <span class="item-price">$13–18</span>
+              </div>
+              <div class="menu-item f-up">
+                <div class="item-info">
+                  <div class="item-name">Draft Beer</div>
+                  <div class="item-desc">Four rotating PA craft taps · bottles &amp; cans available</div>
+                </div>
+                <span class="item-price">$7–9</span>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FIND US -->
+  <section class="find-us" id="find">
+    <div class="find-grid">
+      <div class="find-text">
+        <p class="eyebrow f-up">Getting Here</p>
+        <h2 class="f-up" style="color:var(--cream)">Follow the bridge<br>to the door.</h2>
+        <p class="f-up">We're not hidden — but you have to know where to look. That's exactly how we like it.</p>
+        <div class="find-steps">
+          <div class="find-step f-up">
+            <span class="step-num">1</span>
+            <div class="step-desc">
+              <p class="step-title">Arrive in Manayunk</p>
+              <p class="step-text">Take the Manayunk/Norristown Regional Rail to Manayunk station, or drive via Ridge Ave. Parking on Shurs Lane and along the canal.</p>
+            </div>
+          </div>
+          <div class="find-step f-up">
+            <span class="step-num">2</span>
+            <div class="step-desc">
+              <p class="step-title">Walk toward the bridge</p>
+              <p class="step-text">Follow the towpath south along the Schuylkill Canal. The arch of the Manayunk Bridge will guide you in. Look down — not up.</p>
+            </div>
+          </div>
+          <div class="find-step f-up">
+            <span class="step-num">3</span>
+            <div class="step-desc">
+              <p class="step-title">Find the iron door</p>
+              <p class="step-text">Our entrance is marked by a custom wrought-iron gate. If the gate is lit, we're open. Pull it open. Come in.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="find-map f-in">
+        <div class="map-pin">
+          <div class="pin-dot"></div>
+          <div class="pin-label">The Iron Arch · 109 Green Lane, Philadelphia PA 19127</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- RESERVE CTA -->
+  <section class="reserve-cta" id="reserve">
+    <div class="inner">
+      <div class="arch-divider">
+        <div class="arch-divider-line"></div>
+        <div class="arch-icon"></div>
+        <div class="arch-divider-line r"></div>
+      </div>
+      <p class="eyebrow f-up">Reserve Your Evening</p>
+      <h2 class="f-up" style="color:var(--cream)">The bridge has been here<br>a hundred years. Your table,<br>one night at a time.</h2>
+      <p class="f-up">Tables released weekly — walk-ins welcome but seats fill fast on weekends.</p>
+      <div class="f-up">
+        <button class="btn-copper">Reserve via OpenTable</button>
+        <a class="btn-outline" href="mailto:reservations@theironarch.com">Email Us</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="footer-inner">
+      <span class="footer-brand">The Iron Arch</span>
+      <ul class="footer-links">
+        <li><a href="#heritage">History</a></li>
+        <li><a href="#menu">Menu</a></li>
+        <li><a href="#reserve">Reservations</a></li>
+        <li><a href="https://instagram.com" target="_blank">Instagram</a></li>
+      </ul>
+      <span class="footer-copy">© 2026 The Iron Arch · 109 Green Lane · Philadelphia, PA 19127</span>
+    </div>
+  </footer>
+
+  <!-- GSAP -->
+  <script src="./js/gsap.min.js"></script>
+  <script src="./js/ScrollTrigger.min.js"></script>
+  <script>
+    function showFallback() {
+      document.querySelectorAll(
+        '.hero-eyebrow,.hero h1,.hero-sub,#hero-scroll,.f-up,.f-in,.f-rt,.stat-item,.mosaic-cell'
+      ).forEach(el => { el.style.opacity='1'; el.style.transform='none'; });
+    }
+    try {
+      gsap.registerPlugin(ScrollTrigger);
+
+      const nav = document.getElementById('nav');
+      window.addEventListener('scroll', () => {
+        nav.classList.toggle('scrolled', window.scrollY > 60);
+      }, { passive: true });
+
+      // Hero entrance
+      gsap.timeline({ delay: 0.2 })
+        .fromTo('.hero-eyebrow', { opacity:0 },          { opacity:1, duration:0.8, ease:'power2.out' })
+        .fromTo('.hero h1',      { opacity:0, y:28 },    { opacity:1, y:0, duration:1.1, ease:'power3.out' }, '-=0.3')
+        .fromTo('.hero-sub',     { opacity:0, y:16 },    { opacity:1, y:0, duration:0.9, ease:'power2.out' }, '-=0.4')
+        .fromTo('#hero-scroll',  { opacity:0 },          { opacity:1, duration:0.6 }, '-=0.2');
+
+      // Hero parallax
+      gsap.to('#hero-bg', {
+        y:'20%', ease:'none',
+        scrollTrigger: { trigger:'.hero', start:'top top', end:'bottom top', scrub:true }
+      });
+
+      gsap.utils.toArray('.f-up').forEach(el => {
+        gsap.fromTo(el, { opacity:0, y:36 }, { opacity:1, y:0, duration:0.9, ease:'power2.out',
+          scrollTrigger: { trigger:el, start:'top 88%', toggleActions:'play none none none' } });
+      });
+      gsap.utils.toArray('.f-in').forEach(el => {
+        gsap.fromTo(el, { opacity:0 }, { opacity:1, duration:1.1, ease:'power2.out',
+          scrollTrigger: { trigger:el, start:'top 84%', toggleActions:'play none none none' } });
+      });
+      gsap.utils.toArray('.stat-item').forEach((el, i) => {
+        gsap.fromTo(el, { opacity:0, y:30 }, { opacity:1, y:0, duration:0.7, ease:'power2.out', delay:i*0.12,
+          scrollTrigger: { trigger:'.stats', start:'top 82%', toggleActions:'play none none none' } });
+      });
+      gsap.utils.toArray('.mosaic-cell').forEach((el, i) => {
+        gsap.fromTo(el, { opacity:0, scale:0.96 }, { opacity:1, scale:1, duration:0.8, ease:'power2.out', delay:i*0.1,
+          scrollTrigger: { trigger:'.space-mosaic', start:'top 80%', toggleActions:'play none none none' } });
+      });
+
+    } catch(e) { showFallback(); }
+  </script>
+</body>
+</html>

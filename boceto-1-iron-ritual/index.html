@@ -1,0 +1,748 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>The Iron Arch — Manayunk, Philadelphia</title>
+  <link rel="stylesheet" href="./fonts/b1-fonts.css" />
+  <style>
+    /* ── VARIABLES ─────────────────────────────────────── */
+    :root {
+      --bg-deep:  #070705;
+      --bg-dark:  #0f0d09;
+      --bg-mid:   #191410;
+      --amber:    #c8882a;
+      --gold:     #e6c245;
+      --cream:    #f0ebe0;
+      --text:     #ccc5b5;
+      --dim:      #a09588;
+      --border:   rgba(200,136,42,0.22);
+    }
+
+    /* ── RESET ─────────────────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      background: var(--bg-deep);
+      color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+      font-weight: 300;
+      overflow-x: hidden;
+    }
+    a { color: inherit; text-decoration: none; }
+    img { display: block; max-width: 100%; }
+
+    /* ── GRAIN OVERLAY ─────────────────────────────────── */
+    body::after {
+      content: "";
+      position: fixed;
+      inset: -60%;
+      width: 220%;
+      height: 220%;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.72' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
+      opacity: 0.038;
+      pointer-events: none;
+      z-index: 9999;
+      animation: grain 9s steps(11) infinite;
+    }
+    @keyframes grain {
+      0%,100%{transform:translate(0,0)}10%{transform:translate(-5%,-10%)}
+      20%{transform:translate(-15%,5%)}30%{transform:translate(7%,-25%)}
+      40%{transform:translate(-5%,25%)}50%{transform:translate(-15%,10%)}
+      60%{transform:translate(15%,0)}70%{transform:translate(0,15%)}
+      80%{transform:translate(3%,35%)}90%{transform:translate(-10%,10%)}
+    }
+
+    /* ── TYPOGRAPHY ────────────────────────────────────── */
+    h1,h2,h3,blockquote {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-weight: 400;
+      line-height: 1.1;
+    }
+    h1 { font-size: clamp(3.8rem, 10vw, 10rem); letter-spacing: 0.04em; text-transform: uppercase; }
+    h2 { font-size: clamp(2.4rem, 5.5vw, 5.5rem); letter-spacing: 0.03em; }
+    p  { font-size: clamp(0.88rem, 1.4vw, 1rem); line-height: 1.85; color: var(--dim); }
+    .eyebrow {
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.68rem;
+      font-weight: 400;
+      letter-spacing: 0.28em;
+      text-transform: uppercase;
+      color: var(--amber);
+    }
+
+    /* ── NAV ───────────────────────────────────────────── */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 1.8rem 3.5rem;
+      transition: background 0.4s, padding 0.4s, backdrop-filter 0.4s;
+    }
+    nav.scrolled {
+      background: rgba(7,7,5,0.94);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      padding: 1rem 3.5rem;
+    }
+    .nav-logo {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.25rem;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--cream);
+    }
+    .nav-links { display: flex; gap: 2.5rem; list-style: none; }
+    .nav-links a {
+      font-size: 0.68rem; letter-spacing: 0.2em;
+      text-transform: uppercase; color: var(--dim);
+      transition: color 0.3s;
+    }
+    .nav-links a:hover { color: var(--amber); }
+
+    /* ── HERO ──────────────────────────────────────────── */
+    .hero {
+      position: relative;
+      height: 100vh; min-height: 600px;
+      display: flex; align-items: center; justify-content: center;
+      overflow: hidden;
+    }
+    .hero-bg {
+      position: absolute;
+      inset: -25% -10%;
+      width: 120%; height: 150%;
+      background:
+        linear-gradient(to bottom, rgba(7,7,5,0.45) 0%, rgba(7,7,5,0.2) 40%, rgba(7,7,5,0.82) 100%),
+        url('./imgs/1449034446853-66c86144b0ad.jpg')
+        center/cover no-repeat;
+      will-change: transform;
+    }
+    .hero-content {
+      position: relative; z-index: 2;
+      text-align: center; padding: 2rem;
+      display: flex; flex-direction: column; align-items: center;
+    }
+    .hero-eyebrow { margin-bottom: 1.8rem; opacity: 0; }
+    .hero h1 { color: var(--cream); opacity: 0; transform: translateY(28px); }
+    .hero-rule {
+      width: 56px; height: 1px;
+      background: var(--amber);
+      margin: 2rem auto;
+      opacity: 0;
+    }
+    .hero-tagline {
+      font-family: 'Cormorant Garamond', serif;
+      font-style: italic;
+      font-size: clamp(1.1rem, 2.2vw, 1.6rem);
+      color: var(--text);
+      letter-spacing: 0.04em;
+      opacity: 0;
+    }
+    .scroll-cue {
+      position: absolute; bottom: 2.8rem; left: 50%;
+      transform: translateX(-50%);
+      display: flex; flex-direction: column; align-items: center; gap: 0.6rem;
+      opacity: 0;
+    }
+    .scroll-cue span { font-size: 0.62rem; letter-spacing: 0.3em; text-transform: uppercase; color: var(--dim); }
+    .scroll-line {
+      width: 1px; height: 44px;
+      background: linear-gradient(to bottom, var(--amber), transparent);
+      animation: pulse-line 2.2s ease-in-out infinite;
+    }
+    @keyframes pulse-line { 0%,100%{opacity:1;transform:scaleY(1)} 50%{opacity:0.35;transform:scaleY(0.55)} }
+
+    /* ── SECTION SHELL ─────────────────────────────────── */
+    section { padding: clamp(5rem, 9vw, 9rem) clamp(1.5rem, 5.5vw, 5.5rem); }
+    .inner { max-width: 1380px; margin: 0 auto; }
+    .section-line {
+      width: 1px; height: 72px;
+      background: linear-gradient(to bottom, transparent, var(--amber), transparent);
+      margin: 0 auto 4rem;
+    }
+
+    /* ── STORY ─────────────────────────────────────────── */
+    .story { background: var(--bg-dark); }
+    .story-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 7rem;
+      align-items: start;
+    }
+    .story-img-wrap {
+      position: relative;
+      height: 68vh; min-height: 340px;
+      overflow: hidden;
+    }
+    .story-img {
+      width: 100%; height: 100%;
+      background:
+        url('./imgs/1517770413964-df8ca61194a6.jpg')
+        center/cover no-repeat;
+      filter: grayscale(25%) contrast(1.1) brightness(0.85);
+      transition: transform 0.8s ease;
+    }
+    .story-img-wrap:hover .story-img { transform: scale(1.04); }
+    .story-img-sheen {
+      position: absolute; inset: 0;
+      background: linear-gradient(135deg, rgba(200,136,42,0.08), transparent 55%);
+    }
+    .story-text { padding-top: 1rem; }
+    .story-text h2 { color: var(--cream); margin: 1rem 0 2.2rem; }
+    .story-text p { margin-bottom: 1.6rem; max-width: 52ch; }
+    .story-quote {
+      border-left: 1px solid var(--amber);
+      padding-left: 1.6rem;
+      margin: 2.8rem 0;
+      font-style: italic;
+      font-size: clamp(1.2rem, 2.2vw, 1.65rem);
+      color: var(--cream);
+      line-height: 1.5;
+    }
+
+    /* ── METAL ART ─────────────────────────────────────── */
+    .metal-art { background: var(--bg-mid); }
+    .section-header { text-align: center; margin-bottom: 4.5rem; }
+    .section-header h2 { color: var(--cream); margin: 0.9rem 0 1.4rem; }
+    .section-header p { margin: 0 auto; max-width: 52ch; text-align: center; }
+    .gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1.2rem;
+    }
+    .gallery-card {
+      aspect-ratio: 2/3;
+      overflow: hidden;
+      position: relative;
+      cursor: pointer;
+    }
+    .gallery-card-bg {
+      width: 100%; height: 100%;
+      background-size: cover;
+      background-position: center;
+      filter: grayscale(15%) contrast(1.1) brightness(0.8);
+      transition: transform 0.7s cubic-bezier(0.25,0.46,0.45,0.94),
+                  filter 0.7s ease;
+    }
+    .gallery-card:hover .gallery-card-bg {
+      transform: scale(1.06);
+      filter: grayscale(0%) contrast(1.05) brightness(0.9);
+    }
+    .g1 .gallery-card-bg { background-image: url('./imgs/1574096079513-d8259312b785.jpg'); }
+    .g2 .gallery-card-bg { background-image: url('./imgs/1510812431401-41d2bd2722f3.jpg'); }
+    .g3 .gallery-card-bg { background-image: url('./imgs/1514533212735-5df27d970db4.jpg'); }
+    .gallery-card::after {
+      content: '';
+      position: absolute; inset: 0;
+      background: linear-gradient(to top, rgba(7,7,5,0.65), transparent 50%);
+    }
+
+    /* ── ENTER / THRESHOLD ─────────────────────────────── */
+    .enter {
+      min-height: 65vh;
+      display: flex; align-items: center; justify-content: center;
+      position: relative; overflow: hidden; text-align: center;
+    }
+    .enter-bg {
+      position: absolute; inset: 0;
+      background:
+        linear-gradient(to bottom, rgba(7,7,5,0.88), rgba(7,7,5,0.6) 50%, rgba(7,7,5,0.9)),
+        url('./imgs/1516997121675-4c2d1684aa3e.jpg')
+        center/cover no-repeat;
+    }
+    .enter-content { position: relative; z-index: 2; padding: 2rem; }
+    .enter h2 {
+      font-size: clamp(4rem, 12vw, 13rem);
+      color: var(--cream);
+      text-transform: uppercase;
+      line-height: 0.9;
+    }
+    .enter-subtitle {
+      margin-top: 1.8rem;
+      font-family: 'Cormorant Garamond', serif;
+      font-style: italic;
+      font-size: clamp(1.1rem, 2vw, 1.5rem);
+      color: var(--text);
+    }
+
+    /* ── MENU ──────────────────────────────────────────── */
+    .menu-sec { background: var(--bg-deep); }
+    .menu-cols {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      column-gap: 5.5rem;
+    }
+    .menu-cat { margin-bottom: 4rem; }
+    .menu-cat-title {
+      font-size: 0.63rem;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      color: var(--amber);
+      padding-bottom: 1rem;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 1.8rem;
+    }
+    .menu-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 1.2rem;
+      padding: 0.85rem 0;
+      border-bottom: 1px solid rgba(255,255,255,0.04);
+    }
+    .menu-item:last-child { border-bottom: none; }
+    .item-info { flex: 1; }
+    .item-name {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.1rem; font-weight: 400;
+      color: var(--cream);
+      margin-bottom: 0.25rem;
+    }
+    .item-desc {
+      font-size: 0.78rem; color: var(--dim); line-height: 1.5; max-width: 38ch;
+    }
+    .item-price {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1rem; color: var(--amber); white-space: nowrap;
+    }
+
+    /* ── RESERVATIONS ──────────────────────────────────── */
+    .reserve { position: relative; overflow: hidden; text-align: center; }
+    .reserve-bg {
+      position: absolute; inset: 0;
+      background:
+        linear-gradient(to bottom, rgba(7,7,5,0.91), rgba(7,7,5,0.78), rgba(7,7,5,0.93)),
+        url('./imgs/1551024709-8f23befc6f87.jpg')
+        center/cover no-repeat;
+    }
+    .reserve .inner { position: relative; z-index: 2; max-width: 680px; }
+    .reserve h2 { color: var(--cream); margin: 1rem 0 1.4rem; }
+    .reserve > .inner > p { margin: 0 auto 3rem; text-align: center; max-width: 48ch; }
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+      margin-bottom: 2rem;
+      text-align: left;
+    }
+    .fg { display: flex; flex-direction: column; gap: 0.4rem; }
+    .fg.full { grid-column: 1 / -1; }
+    .fg label {
+      font-size: 0.62rem; letter-spacing: 0.22em;
+      text-transform: uppercase; color: var(--dim);
+    }
+    .fg input, .fg select, .fg textarea {
+      background: rgba(255,255,255,0.04);
+      border: 1px solid var(--border);
+      color: var(--text); padding: 0.75rem 1rem;
+      font-family: 'DM Sans', sans-serif; font-size: 0.9rem;
+      outline: none; transition: border-color 0.3s;
+      -webkit-appearance: none; border-radius: 0;
+    }
+    .fg input:focus, .fg select:focus, .fg textarea:focus { border-color: var(--amber); }
+    .fg select option { background: var(--bg-dark); }
+    .btn {
+      display: inline-block;
+      padding: 1rem 3.2rem;
+      border: 1px solid var(--amber);
+      color: var(--amber);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.68rem; letter-spacing: 0.26em;
+      text-transform: uppercase;
+      background: transparent;
+      cursor: pointer;
+      transition: background 0.3s, color 0.3s;
+    }
+    .btn:hover { background: var(--amber); color: var(--bg-deep); }
+
+    /* ── INFO STRIP ────────────────────────────────────── */
+    .info-strip {
+      background: var(--bg-mid);
+      padding: 4.5rem clamp(1.5rem, 5.5vw, 5.5rem);
+      border-top: 1px solid var(--border);
+    }
+    .info-grid {
+      max-width: 1380px; margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(3,1fr);
+      gap: 3rem; text-align: center;
+    }
+    .info-label {
+      font-size: 0.62rem; letter-spacing: 0.26em;
+      text-transform: uppercase; color: var(--amber); margin-bottom: 0.8rem;
+    }
+    .info-val {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.15rem; color: var(--cream); line-height: 1.7;
+    }
+
+    /* ── FOOTER ────────────────────────────────────────── */
+    footer {
+      background: var(--bg-deep);
+      padding: 2.5rem clamp(1.5rem, 5.5vw, 5.5rem);
+      border-top: 1px solid rgba(200,136,42,0.12);
+    }
+    .footer-inner {
+      max-width: 1380px; margin: 0 auto;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .footer-logo {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.1rem; letter-spacing: 0.22em;
+      text-transform: uppercase; color: var(--cream);
+    }
+    .footer-links { display: flex; gap: 2rem; list-style: none; }
+    .footer-links a {
+      font-size: 0.64rem; letter-spacing: 0.2em;
+      text-transform: uppercase; color: var(--dim);
+      transition: color 0.3s;
+    }
+    .footer-links a:hover { color: var(--amber); }
+    .footer-copy { font-size: 0.68rem; color: var(--dim); }
+
+    /* ── ANIMATION INITIAL STATES ──────────────────────── */
+    .f-up  { opacity: 0; transform: translateY(38px); }
+    .f-in  { opacity: 0; }
+    .f-lft { opacity: 0; transform: translateX(-36px); }
+
+    /* ── RESPONSIVE ────────────────────────────────────── */
+    @media (max-width: 860px) {
+      nav { padding: 1.2rem 1.5rem; }
+      nav.scrolled { padding: 0.8rem 1.5rem; }
+      .nav-links { display: none; }
+      .story-grid { grid-template-columns: 1fr; gap: 3rem; }
+      .story-img-wrap { height: 55vw; min-height: 220px; }
+      .gallery-grid { grid-template-columns: 1fr 1fr; }
+      .gallery-card:last-child { display: none; }
+      .menu-cols { grid-template-columns: 1fr; }
+      .form-grid { grid-template-columns: 1fr; }
+      .info-grid { grid-template-columns: 1fr; gap: 2rem; }
+      .footer-inner { flex-direction: column; gap: 1.5rem; text-align: center; }
+      .footer-links { flex-wrap: wrap; justify-content: center; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- NAV -->
+  <nav id="nav">
+    <span class="nav-logo">The Iron Arch</span>
+    <ul class="nav-links">
+      <li><a href="#story">Our Story</a></li>
+      <li><a href="#space">The Space</a></li>
+      <li><a href="#menu">Menu</a></li>
+      <li><a href="#reserve">Reservations</a></li>
+    </ul>
+  </nav>
+
+  <!-- HERO -->
+  <section class="hero" id="home">
+    <div class="hero-bg" id="hero-bg"></div>
+    <div class="hero-content">
+      <p class="eyebrow hero-eyebrow">Manayunk · Philadelphia</p>
+      <h1>The Iron<br>Arch</h1>
+      <div class="hero-rule"></div>
+      <p class="hero-tagline">Below the bridge. Above the ordinary.</p>
+    </div>
+    <div class="scroll-cue" id="scroll-cue">
+      <span>Scroll to enter</span>
+      <div class="scroll-line"></div>
+    </div>
+  </section>
+
+  <!-- STORY -->
+  <section class="story" id="story">
+    <div class="inner">
+      <div class="section-line"></div>
+      <div class="story-grid">
+        <div class="story-img-wrap f-in">
+          <div class="story-img"></div>
+          <div class="story-img-sheen"></div>
+        </div>
+        <div class="story-text">
+          <p class="eyebrow f-up">The Bridge · 1918</p>
+          <h2 class="f-up" style="color:var(--cream)">Forged by<br>history.<br>Lit by amber.</h2>
+          <p class="f-up">Beneath the century-old ironwork of the Manayunk Bridge, something unexpected was born — a bar that takes its cues not from trends, but from the weight and character of the structure above.</p>
+          <p class="f-up">The Manayunk Bridge has stood since 1918. Over a hundred years of steel, stone, and the stories of everyone who crossed it. We opened our doors in its shadow deliberately.</p>
+          <blockquote class="story-quote f-up">
+            "The bar is the bridge. The bridge is the bar. You can't separate them."
+          </blockquote>
+          <p class="f-up">Come down. Pull up a chair. Let the iron hold you.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- METAL ART / THE SPACE -->
+  <section class="metal-art" id="space">
+    <div class="inner">
+      <div class="section-line"></div>
+      <div class="section-header">
+        <p class="eyebrow f-up">The Space</p>
+        <h2 class="f-up" style="color:var(--cream)">Art in every corner.<br>Iron in every detail.</h2>
+        <p class="f-up">Every element was chosen with intention. The metal, the light, the texture underfoot. No two corners are the same.</p>
+      </div>
+      <div class="gallery-grid">
+        <div class="gallery-card g1 f-up"><div class="gallery-card-bg"></div></div>
+        <div class="gallery-card g2 f-up"><div class="gallery-card-bg"></div></div>
+        <div class="gallery-card g3 f-up"><div class="gallery-card-bg"></div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ENTER / THRESHOLD -->
+  <section class="enter" id="enter">
+    <div class="enter-bg"></div>
+    <div class="enter-content inner">
+      <p class="eyebrow f-up">Welcome</p>
+      <h2 class="f-up">Cross<br>the door.</h2>
+      <p class="enter-subtitle f-up">The night begins when the latch turns.</p>
+    </div>
+  </section>
+
+  <!-- MENU -->
+  <section class="menu-sec" id="menu">
+    <div class="inner">
+      <div class="section-line"></div>
+      <div class="section-header">
+        <p class="eyebrow f-up">What We Pour</p>
+        <h2 class="f-up" style="color:var(--cream)">The Menu</h2>
+        <p class="f-up">Every cocktail is a conversation. Every sip, a story. Crafted in-house, rotated seasonally.</p>
+      </div>
+      <div class="menu-cols">
+
+        <div>
+          <!-- Signature Cocktails -->
+          <div class="menu-cat">
+            <p class="menu-cat-title">Signature Cocktails</p>
+            <div class="menu-item f-lft">
+              <div class="item-info">
+                <div class="item-name">The Iron Arch</div>
+                <div class="item-desc">Rye whiskey, Cynar, Amaro Nonino, orange bitters, smoked salt rim</div>
+              </div>
+              <span class="item-price">$16</span>
+            </div>
+            <div class="menu-item f-lft">
+              <div class="item-info">
+                <div class="item-name">Midnight Crossing</div>
+                <div class="item-desc">Gin, St. Germain, cucumber, black peppercorn tincture, sparkling water</div>
+              </div>
+              <span class="item-price">$15</span>
+            </div>
+            <div class="menu-item f-lft">
+              <div class="item-info">
+                <div class="item-name">Under the Bridge</div>
+                <div class="item-desc">Mezcal, activated charcoal honey syrup, fresh lime, tajín rim</div>
+              </div>
+              <span class="item-price">$16</span>
+            </div>
+            <div class="menu-item f-lft">
+              <div class="item-info">
+                <div class="item-name">The Ironworker</div>
+                <div class="item-desc">Bourbon, walnut honey syrup, lemon juice, egg white, Angostura</div>
+              </div>
+              <span class="item-price">$15</span>
+            </div>
+            <div class="menu-item f-lft">
+              <div class="item-info">
+                <div class="item-name">Manayunk Mule</div>
+                <div class="item-desc">Bluecoat Gin vodka, ginger beer, fresh lime, bruised mint</div>
+              </div>
+              <span class="item-price">$14</span>
+            </div>
+          </div>
+
+          <!-- Zero Proof -->
+          <div class="menu-cat">
+            <p class="menu-cat-title">Zero-Proof</p>
+            <div class="menu-item f-lft">
+              <div class="item-info">
+                <div class="item-name">The Hollow Bridge</div>
+                <div class="item-desc">Cold brew shrub, ginger, lime, sparkling water, smoked rosemary</div>
+              </div>
+              <span class="item-price">$9</span>
+            </div>
+            <div class="menu-item f-lft">
+              <div class="item-info">
+                <div class="item-name">Stone Garden</div>
+                <div class="item-desc">Cucumber water, elderflower, yuzu, tonic, fresh thyme</div>
+              </div>
+              <span class="item-price">$8</span>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <!-- Spirits -->
+          <div class="menu-cat">
+            <p class="menu-cat-title">Spirits &amp; Amaro</p>
+            <div class="menu-item f-lft">
+              <div class="item-info">
+                <div class="item-name">Whiskey Selection</div>
+                <div class="item-desc">American rye, bourbon, single malt Scotch — ask your bartender</div>
+              </div>
+              <span class="item-price">$12–24</span>
+            </div>
+            <div class="menu-item f-lft">
+              <div class="item-info">
+                <div class="item-name">Amaro Flight</div>
+                <div class="item-desc">Three-pour flight from our curated amaro collection</div>
+              </div>
+              <span class="item-price">$18</span>
+            </div>
+            <div class="menu-item f-lft">
+              <div class="item-info">
+                <div class="item-name">Natural Wine</div>
+                <div class="item-desc">Rotating selection of small-producer natural and biodynamic wines</div>
+              </div>
+              <span class="item-price">$13–18</span>
+            </div>
+          </div>
+
+          <!-- Beer -->
+          <div class="menu-cat">
+            <p class="menu-cat-title">Beer</p>
+            <div class="menu-item f-lft">
+              <div class="item-info">
+                <div class="item-name">Draft Selection</div>
+                <div class="item-desc">Four rotating taps — Pennsylvania &amp; Mid-Atlantic craft breweries</div>
+              </div>
+              <span class="item-price">$7–9</span>
+            </div>
+            <div class="menu-item f-lft">
+              <div class="item-info">
+                <div class="item-name">Bottles &amp; Cans</div>
+                <div class="item-desc">Ask your bartender for today's curated selection</div>
+              </div>
+              <span class="item-price">$6–12</span>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- RESERVATIONS -->
+  <section class="reserve" id="reserve">
+    <div class="reserve-bg"></div>
+    <div class="inner">
+      <p class="eyebrow f-up">Reserve Your Evening</p>
+      <h2 class="f-up" style="color:var(--cream)">Claim your table<br>under the arch.</h2>
+      <p class="f-up">Tables released weekly. Walk-ins welcome — the best seats go fast.</p>
+      <form class="form-grid f-up" onsubmit="return false;">
+        <div class="fg">
+          <label for="r-name">Full Name</label>
+          <input type="text" id="r-name" placeholder="Jane Smith" />
+        </div>
+        <div class="fg">
+          <label for="r-email">Email</label>
+          <input type="email" id="r-email" placeholder="jane@email.com" />
+        </div>
+        <div class="fg">
+          <label for="r-date">Date</label>
+          <input type="date" id="r-date" />
+        </div>
+        <div class="fg">
+          <label for="r-guests">Party Size</label>
+          <select id="r-guests">
+            <option value="">Select…</option>
+            <option>2 guests</option>
+            <option>3–4 guests</option>
+            <option>5–6 guests</option>
+            <option>7+ guests (private event)</option>
+          </select>
+        </div>
+        <div class="fg full">
+          <label for="r-notes">Special Requests</label>
+          <textarea id="r-notes" rows="3" placeholder="Celebrations, accessibility, dietary needs…"></textarea>
+        </div>
+      </form>
+      <button class="btn f-up">Request Reservation</button>
+    </div>
+  </section>
+
+  <!-- INFO STRIP -->
+  <div class="info-strip">
+    <div class="info-grid">
+      <div>
+        <p class="info-label">Location</p>
+        <p class="info-val">109 Green Lane<br>Philadelphia, PA 19127</p>
+      </div>
+      <div>
+        <p class="info-label">Hours</p>
+        <p class="info-val">Tue–Thu · 5pm – 12am<br>Fri–Sat · 4pm – 2am<br>Sun · 3pm – 10pm</p>
+      </div>
+      <div>
+        <p class="info-label">Contact</p>
+        <p class="info-val">info@theironarch.com<br>(215) 555-0147</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="footer-inner">
+      <span class="footer-logo">The Iron Arch</span>
+      <ul class="footer-links">
+        <li><a href="#story">Our Story</a></li>
+        <li><a href="#menu">Menu</a></li>
+        <li><a href="#reserve">Reservations</a></li>
+        <li><a href="https://instagram.com" target="_blank">@theironarch</a></li>
+      </ul>
+      <span class="footer-copy">© 2026 The Iron Arch · Manayunk, Philadelphia</span>
+    </div>
+  </footer>
+
+  <!-- GSAP -->
+  <script src="./js/gsap.min.js"></script>
+  <script src="./js/ScrollTrigger.min.js"></script>
+  <script>
+    function showFallback() {
+      document.querySelectorAll(
+        '.hero-eyebrow,.hero h1,.hero-rule,.hero-tagline,.scroll-cue,.f-up,.f-in,.f-lft,.gallery-card'
+      ).forEach(el => { el.style.opacity='1'; el.style.transform='none'; });
+    }
+    try {
+      gsap.registerPlugin(ScrollTrigger);
+
+      const nav = document.getElementById('nav');
+      window.addEventListener('scroll', () => {
+        nav.classList.toggle('scrolled', window.scrollY > 55);
+      }, { passive: true });
+
+      // HERO entrance
+      gsap.timeline({ delay: 0.2 })
+        .fromTo('.hero-eyebrow', { opacity:0 },          { opacity:1, duration:0.9, ease:'power2.out' })
+        .fromTo('.hero h1',      { opacity:0, y:28 },    { opacity:1, y:0, duration:1.1, ease:'power3.out' }, '-=0.4')
+        .fromTo('.hero-rule',    { opacity:0 },          { opacity:1, duration:0.6 }, '-=0.2')
+        .fromTo('.hero-tagline', { opacity:0 },          { opacity:1, duration:0.8 }, '-=0.2')
+        .fromTo('#scroll-cue',   { opacity:0 },          { opacity:1, duration:0.6 }, '-=0.1');
+
+      // HERO parallax
+      gsap.to('#hero-bg', {
+        y:'22%', ease:'none',
+        scrollTrigger: { trigger:'.hero', start:'top top', end:'bottom top', scrub:true }
+      });
+
+      // Scroll animations
+      gsap.utils.toArray('.f-up').forEach(el => {
+        gsap.fromTo(el, { opacity:0, y:38 }, { opacity:1, y:0, duration:0.9, ease:'power2.out',
+          scrollTrigger: { trigger:el, start:'top 88%', toggleActions:'play none none none' } });
+      });
+      gsap.utils.toArray('.f-in').forEach(el => {
+        gsap.fromTo(el, { opacity:0 }, { opacity:1, duration:1.1, ease:'power2.out',
+          scrollTrigger: { trigger:el, start:'top 84%', toggleActions:'play none none none' } });
+      });
+      gsap.utils.toArray('.f-lft').forEach(el => {
+        gsap.fromTo(el, { opacity:0, x:-36 }, { opacity:1, x:0, duration:0.55, ease:'power1.out',
+          scrollTrigger: { trigger:el, start:'top 90%', toggleActions:'play none none none' } });
+      });
+      gsap.utils.toArray('.gallery-card').forEach((card, i) => {
+        gsap.fromTo(card, { opacity:0, y:55 }, { opacity:1, y:0, duration:0.85, ease:'power2.out', delay:i*0.14,
+          scrollTrigger: { trigger:'.gallery-grid', start:'top 82%', toggleActions:'play none none none' } });
+      });
+
+    } catch(e) { showFallback(); }
+  </script>
+</body>
+</html>
